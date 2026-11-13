@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>WinNotes</AssemblyName>
+    <RootNamespace>WinNotes</RootNamespace>
+    <!-- версия: меняется только здесь — отсюда её берут и программа (меню в трее), и установщик -->
+    <Version>1.1.1</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Product>WinNotes</Product>
+    <Company>Bibon</Company>
+    <Authors>Bibon</Authors>
+    <Copyright>© 2026 Bibon</Copyright>
+    <ApplicationIcon>Assets\WinNotes.ico</ApplicationIcon>
+    <DefaultItemExcludes>$(DefaultItemExcludes);Setup\**;publish\**;dist\**</DefaultItemExcludes>
+
+    <!-- лёгкий режим: минимум памяти и потоков -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <TieredPGO>true</TieredPGO>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- иконка нужна и для exe, и для трея (грузится из ресурсов) -->
+    <Resource Include="Assets\WinNotes.ico" />
+  </ItemGroup>
+
+</Project>

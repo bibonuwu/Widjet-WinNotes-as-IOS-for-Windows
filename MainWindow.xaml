@@ -1,0 +1,495 @@
+<Window x:Class="WinNotes.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:WinNotes.Controls"
+        Title="WinNotes" Width="414" Height="700"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" Topmost="True" ShowInTaskbar="False" ShowActivated="False"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        FontFamily="Segoe UI Variable Text, Segoe UI" Foreground="{DynamicResource Fg}"
+        SourceInitialized="OnSourceInitialized" Loaded="OnLoaded" PreviewKeyDown="OnKey">
+
+    <Window.Resources>
+        <FontFamily x:Key="Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+        <FontFamily x:Key="Display">Segoe UI Variable Display, Segoe UI</FontFamily>
+        <!-- цвета (Fg, Secondary, PanelBg, Accent…) задаёт Theme.cs — тёмная или светлая тема -->
+
+        <c:SpringEase x:Key="SpringBouncy" Damping="0.55" Stiffness="12"/>
+        <c:SpringEase x:Key="SpringSoft" Damping="0.85" Stiffness="10"/>
+        <CubicEase x:Key="EaseOut" EasingMode="EaseOut"/>
+
+        <!-- Кнопка в стиле iOS: только иконка, мягкий круг при наведении, «пружина» при нажатии -->
+        <Style x:Key="GlyphBtn" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid Background="Transparent">
+                            <Ellipse x:Name="Hl" Fill="{DynamicResource Fg}" Opacity="0" RenderTransformOrigin="0.5,0.5">
+                                <Ellipse.RenderTransform>
+                                    <ScaleTransform ScaleX="0.6" ScaleY="0.6"/>
+                                </Ellipse.RenderTransform>
+                            </Ellipse>
+                            <ContentPresenter x:Name="Glyph" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              RenderTransformOrigin="0.5,0.5">
+                                <ContentPresenter.RenderTransform>
+                                    <ScaleTransform/>
+                                </ContentPresenter.RenderTransform>
+                            </ContentPresenter>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Hl" Storyboard.TargetProperty="Opacity"
+                                                             To="0.10" Duration="0:0:0.22" EasingFunction="{StaticResource EaseOut}"/>
+                                            <DoubleAnimation Storyboard.TargetName="Hl" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                             To="1" Duration="0:0:0.5" EasingFunction="{StaticResource SpringBouncy}"/>
+                                            <DoubleAnimation Storyboard.TargetName="Hl" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                             To="1" Duration="0:0:0.5" EasingFunction="{StaticResource SpringBouncy}"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Hl" Storyboard.TargetProperty="Opacity"
+                                                             To="0" Duration="0:0:0.28" EasingFunction="{StaticResource EaseOut}"/>
+                                            <DoubleAnimation Storyboard.TargetName="Hl" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                             To="0.6" Duration="0:0:0.3" EasingFunction="{StaticResource EaseOut}"/>
+                                            <DoubleAnimation Storyboard.TargetName="Hl" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                             To="0.6" Duration="0:0:0.3" EasingFunction="{StaticResource EaseOut}"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Hl" Storyboard.TargetProperty="Opacity"
+                                                             To="0.22" Duration="0:0:0.08"/>
+                                            <DoubleAnimation Storyboard.TargetName="Hl" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                             To="1.08" Duration="0:0:0.25" EasingFunction="{StaticResource EaseOut}"/>
+                                            <DoubleAnimation Storyboard.TargetName="Hl" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                             To="1.08" Duration="0:0:0.25" EasingFunction="{StaticResource EaseOut}"/>
+                                            <DoubleAnimation Storyboard.TargetName="Glyph" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                             To="0.8" Duration="0:0:0.12" EasingFunction="{StaticResource EaseOut}"/>
+                                            <DoubleAnimation Storyboard.TargetName="Glyph" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                             To="0.8" Duration="0:0:0.12" EasingFunction="{StaticResource EaseOut}"/>
+                                            <DoubleAnimation Storyboard.TargetName="Glyph" Storyboard.TargetProperty="Opacity"
+                                                             To="0.7" Duration="0:0:0.12"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Hl" Storyboard.TargetProperty="Opacity"
+                                                             To="0.10" Duration="0:0:0.35" EasingFunction="{StaticResource EaseOut}"/>
+                                            <DoubleAnimation Storyboard.TargetName="Hl" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                             To="1" Duration="0:0:0.45" EasingFunction="{StaticResource SpringSoft}"/>
+                                            <DoubleAnimation Storyboard.TargetName="Hl" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                             To="1" Duration="0:0:0.45" EasingFunction="{StaticResource SpringSoft}"/>
+                                            <DoubleAnimation Storyboard.TargetName="Glyph" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                             To="1" Duration="0:0:0.55" EasingFunction="{StaticResource SpringBouncy}"/>
+                                            <DoubleAnimation Storyboard.TargetName="Glyph" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                             To="1" Duration="0:0:0.55" EasingFunction="{StaticResource SpringBouncy}"/>
+                                            <DoubleAnimation Storyboard.TargetName="Glyph" Storyboard.TargetProperty="Opacity"
+                                                             To="1" Duration="0:0:0.25"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Текстовая кнопка цвета акцента («‹ Заметки», «Вернуть») -->
+        <Style x:Key="TextBtn" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid Background="Transparent">
+                            <ContentPresenter x:Name="Cp" Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Cp" Property="Opacity" Value="0.72"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Cp" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Строка списка: без рамок, мягкая подложка при наведении -->
+        <Style x:Key="RowBtn" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Padding" Value="14,9,6,9"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid Background="Transparent">
+                            <Border x:Name="Hl" CornerRadius="14" Background="{DynamicResource Fg}" Opacity="0"/>
+                            <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Hl" Storyboard.TargetProperty="Opacity"
+                                                             To="0.07" Duration="0:0:0.16" EasingFunction="{StaticResource EaseOut}"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Hl" Storyboard.TargetProperty="Opacity"
+                                                             To="0" Duration="0:0:0.3" EasingFunction="{StaticResource EaseOut}"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Hl" Property="Background" Value="{DynamicResource Accent}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Корзина в строке: видна только при наведении на строку -->
+        <Style x:Key="TrashBtn" TargetType="Button" BasedOn="{StaticResource GlyphBtn}">
+            <Setter Property="Foreground" Value="{DynamicResource Secondary}"/>
+            <Setter Property="Width" Value="30"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Opacity" Value="0"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=Button}}" Value="True">
+                    <DataTrigger.EnterActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.15"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </DataTrigger.EnterActions>
+                    <DataTrigger.ExitActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </DataTrigger.ExitActions>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Тонкая полоса прокрутки как в iOS: только «таблетка», шире при наведении -->
+        <Style x:Key="SlimThumb" TargetType="Thumb">
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Thumb">
+                        <Grid Background="Transparent">
+                            <Border x:Name="T" Width="4" CornerRadius="2" HorizontalAlignment="Center"
+                                    Background="{DynamicResource ScrollThumb}"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="T" Property="Width" Value="6"/>
+                                <Setter TargetName="T" Property="CornerRadius" Value="3"/>
+                            </Trigger>
+                            <Trigger Property="IsDragging" Value="True">
+                                <Setter TargetName="T" Property="Width" Value="6"/>
+                                <Setter TargetName="T" Property="CornerRadius" Value="3"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SlimBar" TargetType="ScrollBar">
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="Width" Value="10"/>
+            <Setter Property="MinWidth" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Track x:Name="PART_Track" IsDirectionReversed="True">
+                            <Track.Thumb>
+                                <Thumb Style="{StaticResource SlimThumb}"/>
+                            </Track.Thumb>
+                        </Track>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <ControlTemplate x:Key="SlimScroll" TargetType="ScrollViewer">
+            <Grid Background="{TemplateBinding Background}">
+                <ScrollContentPresenter x:Name="PART_ScrollContentPresenter" Margin="{TemplateBinding Padding}"
+                                        CanContentScroll="{TemplateBinding CanContentScroll}"/>
+                <ScrollBar x:Name="PART_VerticalScrollBar" Style="{StaticResource SlimBar}"
+                           HorizontalAlignment="Right" Margin="0,6,6,10"
+                           Maximum="{TemplateBinding ScrollableHeight}"
+                           ViewportSize="{TemplateBinding ViewportHeight}"
+                           Value="{Binding VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"
+                           Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"/>
+            </Grid>
+        </ControlTemplate>
+
+        <!-- Поле заметки: без рамок и фона, жёлтая каретка и выделение -->
+        <Style x:Key="NoteBox" TargetType="TextBox">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource Accent}"/>
+            <Setter Property="SelectionBrush" Value="{DynamicResource Accent}"/>
+            <Setter Property="SelectionOpacity" Value="0.38"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="AcceptsReturn" Value="True"/>
+            <Setter Property="AcceptsTab" Value="True"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+            <Setter Property="HorizontalScrollBarVisibility" Value="Disabled"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <ScrollViewer x:Name="PART_ContentHost" Focusable="False" Template="{StaticResource SlimScroll}"
+                                      Padding="{TemplateBinding Padding}"
+                                      HorizontalScrollBarVisibility="Disabled"
+                                      VerticalScrollBarVisibility="{TemplateBinding VerticalScrollBarVisibility}"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Текст мягко растворяется у верхнего и нижнего края, когда его много -->
+        <LinearGradientBrush x:Key="FadeEdges" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="Transparent" Offset="0"/>
+            <GradientStop Color="Black" Offset="0.02"/>
+            <GradientStop Color="Black" Offset="0.92"/>
+            <GradientStop Color="Transparent" Offset="1"/>
+        </LinearGradientBrush>
+
+        <!-- Строка списка: заголовок, под ним дата и начало текста -->
+        <DataTemplate x:Key="NoteRow">
+            <Button Style="{StaticResource RowBtn}" Click="Row_Click" Margin="8,0,8,1">
+                <Button.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem Header="Открыть" Click="Row_Click"/>
+                        <MenuItem Header="Скопировать текст" Click="RowCopy_Click"/>
+                        <Separator/>
+                        <MenuItem Header="Удалить" Click="RowDelete_Click"/>
+                    </ContextMenu>
+                </Button.ContextMenu>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Margin="0,3,0,0" FontSize="12.5" TextTrimming="CharacterEllipsis">
+                            <Run Text="{Binding When, Mode=OneWay}" Foreground="{DynamicResource Secondary}"/><Run
+                                 Text="{Binding Tail, Mode=OneWay}" Foreground="{DynamicResource Tertiary}"/>
+                        </TextBlock>
+                    </StackPanel>
+                    <Button Grid.Column="1" Style="{StaticResource TrashBtn}" Margin="6,0,0,0" Click="RowDelete_Click"
+                            ToolTip="Удалить">
+                        <TextBlock FontFamily="{StaticResource Icons}" FontSize="13" Text="&#xE74D;"/>
+                    </Button>
+                </Grid>
+            </Button>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid x:Name="Stage">
+
+        <!-- тонкая «ручка» у левого края, пока панель спрятана -->
+        <Border x:Name="Handle" Width="5" Height="64" CornerRadius="4" Margin="3,0,0,0"
+                HorizontalAlignment="Left" VerticalAlignment="Center" IsHitTestVisible="False" Opacity="0"
+                Background="{DynamicResource HandleBg}" BorderBrush="{DynamicResource HandleStroke}" BorderThickness="0.8"/>
+
+        <Grid x:Name="Floater" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10,0,0,0">
+            <Grid.RenderTransform>
+                <TranslateTransform x:Name="FloatShift"/>
+            </Grid.RenderTransform>
+
+            <!-- мягкая тень: отдельным слоем, чтобы набор текста не перерисовывал эффект;
+                 чуть меньше панели — иначе чёрный слой просвечивает по сглаженному краю в светлой теме -->
+            <Border x:Name="PanelShadow" CornerRadius="22" Background="Black" IsHitTestVisible="False" Margin="3">
+                <Border.Effect>
+                    <DropShadowEffect x:Name="ShadowFx" BlurRadius="36" ShadowDepth="8" Direction="300" Opacity="0.55"
+                                      Color="Black" RenderingBias="Performance"/>
+                </Border.Effect>
+            </Border>
+
+            <!-- ПАНЕЛЬ -->
+            <!-- размер и скругление задаёт LayoutPanel (PanelW, PanelRadius) -->
+            <Border x:Name="Panel" Width="310" Height="540" CornerRadius="24"
+                    Background="{DynamicResource PanelBg}" BorderBrush="{DynamicResource PanelStroke}" BorderThickness="1">
+                <Grid x:Name="Body" SizeChanged="Body_SizeChanged">
+
+                    <!-- ЭКРАН 1: список заметок -->
+                    <Grid x:Name="ListPane">
+                        <Grid.RenderTransform>
+                            <TranslateTransform x:Name="ListShift"/>
+                        </Grid.RenderTransform>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Margin="22,17,22,0" Background="Transparent" MouseRightButtonUp="Header_RightClick">
+                            <TextBlock Text="Заметки" FontFamily="{StaticResource Display}" FontSize="26" FontWeight="Bold"/>
+                            <StackPanel Orientation="Horizontal" Margin="1,3,0,0">
+                                <Ellipse Width="7" Height="7" Fill="{DynamicResource Accent}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="ListSubtitle" FontSize="13" Foreground="{DynamicResource Secondary}"
+                                           Margin="7,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <ScrollViewer x:Name="ListScroll" Grid.Row="1" Margin="0,10,0,0" Template="{StaticResource SlimScroll}"
+                                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                      Focusable="True" FocusVisualStyle="{x:Null}" OpacityMask="{StaticResource FadeEdges}">
+                            <ItemsControl x:Name="NoteList" ItemTemplate="{StaticResource NoteRow}" Focusable="False" Margin="0,6,0,48"/>
+                        </ScrollViewer>
+
+                        <StackPanel x:Name="EmptyList" Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center"
+                                    Margin="0,0,0,70" IsHitTestVisible="False">
+                            <TextBlock Text="Пока пусто" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource Secondary}"
+                                       HorizontalAlignment="Center"/>
+                            <TextBlock Text="Нажми +, чтобы написать заметку" FontSize="12.5" Foreground="{DynamicResource Tertiary}"
+                                       HorizontalAlignment="Center" Margin="0,5,0,0"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- ЭКРАН 2: заметка -->
+                    <Grid x:Name="NotePane" Visibility="Hidden" IsHitTestVisible="False">
+                        <Grid.RenderTransform>
+                            <TranslateTransform x:Name="NoteShift"/>
+                        </Grid.RenderTransform>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <Button x:Name="BackBtn" Style="{StaticResource TextBtn}" HorizontalAlignment="Left" Height="34"
+                                Margin="12,17,0,0" Padding="6,0,10,0" Click="Back_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock FontFamily="{StaticResource Icons}" Text="&#xE76B;" FontSize="13"
+                                           VerticalAlignment="Center" Margin="0,1,6,0"/>
+                                <TextBlock Text="Заметки" FontSize="16" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Grid Grid.Row="1" Margin="0,8,0,0">
+                            <TextBox x:Name="Editor" Style="{StaticResource NoteBox}" Padding="20,6,20,14"
+                                     OpacityMask="{StaticResource FadeEdges}">
+                                <TextBox.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem Header="Отменить" Command="ApplicationCommands.Undo"/>
+                                        <MenuItem Header="Повторить" Command="ApplicationCommands.Redo"/>
+                                        <Separator/>
+                                        <MenuItem Header="Вырезать" Command="ApplicationCommands.Cut"/>
+                                        <MenuItem Header="Копировать" Command="ApplicationCommands.Copy"/>
+                                        <MenuItem Header="Вставить" Command="ApplicationCommands.Paste"/>
+                                        <Separator/>
+                                        <MenuItem Header="Выделить всё" Command="ApplicationCommands.SelectAll"/>
+                                    </ContextMenu>
+                                </TextBox.ContextMenu>
+                            </TextBox>
+
+                            <StackPanel x:Name="Placeholder" IsHitTestVisible="False" Margin="22,6,24,0" VerticalAlignment="Top">
+                                <TextBlock Text="Новая заметка" Foreground="{DynamicResource Tertiary}" TextWrapping="Wrap"
+                                           FontSize="{Binding FontSize, ElementName=Editor}"/>
+                                <TextBlock Text="Первая строка станет заголовком. Всё сохраняется само."
+                                           Foreground="{DynamicResource Tertiary}" TextWrapping="Wrap" FontSize="12.5"
+                                           Margin="0,6,0,0"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- низ: статус сохранения и счётчик -->
+                        <Grid Grid.Row="2" Margin="22,4,22,15" Height="20">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Grid Width="16" Height="16" RenderTransformOrigin="0.5,0.5">
+                                    <Grid.RenderTransform>
+                                        <ScaleTransform x:Name="BadgeScale"/>
+                                    </Grid.RenderTransform>
+                                    <Ellipse x:Name="BadgeDot" Fill="{DynamicResource Accent}"/>
+                                    <TextBlock x:Name="BadgeGlyph" FontFamily="{StaticResource Icons}" Text="&#xE73E;" FontSize="9"
+                                               Foreground="{DynamicResource OnAccent}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Grid>
+                                <TextBlock x:Name="SaveText" FontSize="12" Foreground="{DynamicResource Secondary}"
+                                           Margin="8,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock x:Name="CountText" FontSize="12" Foreground="{DynamicResource Secondary}"
+                                       HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Grid>
+
+                    <!-- кнопки справа сверху — общие для обоих экранов, не уезжают при переходе -->
+                    <StackPanel HorizontalAlignment="Right" VerticalAlignment="Top" Orientation="Horizontal" Margin="0,17,12,0">
+                        <!-- видна, только пока панель закреплена (закрепить — в меню ⋯) -->
+                        <Button x:Name="PinBtn" Style="{StaticResource GlyphBtn}" Width="34" Height="34" Click="Pin_Click"
+                                Visibility="Collapsed" ToolTip="Открепить — панель снова будет прятаться">
+                            <TextBlock FontFamily="{StaticResource Icons}" FontSize="15" Text="&#xE840;"
+                                       Foreground="{DynamicResource Accent}" RenderTransformOrigin="0.5,0.5">
+                                <TextBlock.RenderTransform>
+                                    <ScaleTransform x:Name="PinScale"/>
+                                </TextBlock.RenderTransform>
+                            </TextBlock>
+                        </Button>
+                        <Button x:Name="NewBtn" Style="{StaticResource GlyphBtn}" Width="34" Height="34" Click="New_Click"
+                                ToolTip="Новая заметка · Ctrl+N">
+                            <TextBlock FontFamily="{StaticResource Icons}" FontSize="16" Text="&#xE710;"/>
+                        </Button>
+                        <Button x:Name="MoreBtn" Style="{StaticResource GlyphBtn}" Width="34" Height="34" Click="More_Click"
+                                ToolTip="Меню">
+                            <TextBlock FontFamily="{StaticResource Icons}" FontSize="15" Text="&#xE712;"/>
+                        </Button>
+                    </StackPanel>
+
+                    <!-- «Заметка удалена · Вернуть» -->
+                    <Border x:Name="Toast" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,15"
+                            Height="38" CornerRadius="19" Padding="18,0,6,0" Background="{DynamicResource ToastBg}"
+                            Opacity="0" IsHitTestVisible="False">
+                        <Border.RenderTransform>
+                            <TranslateTransform x:Name="ToastShift" Y="16"/>
+                        </Border.RenderTransform>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Заметка удалена" FontSize="13" Foreground="{DynamicResource ToastFg}"
+                                       VerticalAlignment="Center"/>
+                            <Button Style="{StaticResource TextBtn}" Padding="14,0,12,0" Click="Undo_Click">
+                                <TextBlock Text="Вернуть" FontSize="13" FontWeight="SemiBold"/>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

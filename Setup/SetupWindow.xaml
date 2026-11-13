@@ -1,0 +1,513 @@
+<Window x:Class="WinNotesSetup.SetupWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Установка WinNotes" Width="480" Height="620"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen" UseLayoutRounding="True" SnapsToDevicePixels="True"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13" Foreground="#FFF2F2F7">
+
+    <Window.Resources>
+        <FontFamily x:Key="Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+        <FontFamily x:Key="Display">Segoe UI Variable Display, Segoe UI</FontFamily>
+        <SolidColorBrush x:Key="Accent" Color="#FFFFD60A"/>
+        <SolidColorBrush x:Key="Secondary" Color="#FF98989F"/>
+        <SolidColorBrush x:Key="Tertiary" Color="#FF5E5E63"/>
+        <SolidColorBrush x:Key="Panel" Color="#FF2C2C2E"/>
+        <SolidColorBrush x:Key="Line" Color="#1AFFFFFF"/>
+        <BackEase x:Key="Spring" EasingMode="EaseOut" Amplitude="0.4"/>
+
+        <!-- Большая кнопка как в iOS: жёлтая, как акцент WinNotes -->
+        <Style x:Key="Btn" TargetType="Button">
+            <Setter Property="Height" Value="46"/>
+            <Setter Property="FontSize" Value="14.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="Black"/>
+            <Setter Property="Background" Value="{StaticResource Accent}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Border CornerRadius="13" Background="{TemplateBinding Background}"/>
+                            <Border x:Name="Hl" CornerRadius="13" Background="White" Opacity="0"/>
+                            <Border x:Name="Dk" CornerRadius="13" Background="Black" Opacity="0"/>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Hl" Property="Opacity" Value="0.16"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Hl" Property="Opacity" Value="0"/>
+                                <Setter TargetName="Dk" Property="Opacity" Value="0.14"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="DangerBtn" TargetType="Button" BasedOn="{StaticResource Btn}">
+            <Setter Property="Background" Value="#FFFF453A"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+        <Style x:Key="TextBtn" TargetType="Button" BasedOn="{StaticResource Btn}">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="Height" Value="40"/>
+        </Style>
+
+        <!-- Круглая кнопка «закрыть» -->
+        <Style x:Key="CloseBtn" TargetType="Button">
+            <Setter Property="Width" Value="30"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="#CCFFFFFF"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Ellipse x:Name="Bg" Fill="#33000000"/>
+                            <TextBlock Text="&#xE8BB;" FontFamily="{StaticResource Icons}" FontSize="10"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       Foreground="{TemplateBinding Foreground}"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Fill" Value="#59000000"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Переключатель как в iOS; цвет «включено» — Background -->
+        <Style x:Key="Switch" TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#FFF2F2F7"/>
+            <Setter Property="Background" Value="#FF30D158"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Grid Background="Transparent">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <ContentPresenter VerticalAlignment="Center" Margin="0,0,16,0" RecognizesAccessKey="False"/>
+                            <Grid Grid.Column="1" Width="48" Height="29" VerticalAlignment="Center">
+                                <Border CornerRadius="14.5" Background="#FF48484A"/>
+                                <Border x:Name="On" CornerRadius="14.5" Background="{TemplateBinding Background}" Opacity="0"/>
+                                <Ellipse x:Name="Knob" Width="25" Height="25" Fill="White"
+                                         HorizontalAlignment="Left" Margin="2,0,0,0">
+                                    <Ellipse.RenderTransform>
+                                        <TranslateTransform/>
+                                    </Ellipse.RenderTransform>
+                                    <Ellipse.Effect>
+                                        <DropShadowEffect BlurRadius="5" ShadowDepth="1" Direction="270" Opacity="0.3"/>
+                                    </Ellipse.Effect>
+                                </Ellipse>
+                            </Grid>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Knob"
+                                                             Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
+                                                             To="19" Duration="0:0:0.34" EasingFunction="{StaticResource Spring}"/>
+                                            <DoubleAnimation Storyboard.TargetName="On" Storyboard.TargetProperty="Opacity"
+                                                             To="1" Duration="0:0:0.2"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Knob"
+                                                             Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
+                                                             To="0" Duration="0:0:0.34" EasingFunction="{StaticResource Spring}"/>
+                                            <DoubleAnimation Storyboard.TargetName="On" Storyboard.TargetProperty="Opacity"
+                                                             To="0" Duration="0:0:0.2"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="DangerSwitch" TargetType="CheckBox" BasedOn="{StaticResource Switch}">
+            <Setter Property="Background" Value="#FFFF453A"/>
+        </Style>
+
+        <Style x:Key="Title" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style x:Key="Note" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Foreground" Value="{StaticResource Secondary}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="LineHeight" Value="18"/>
+        </Style>
+        <Style x:Key="Sub" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{StaticResource Secondary}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,2,0,0"/>
+        </Style>
+        <Style x:Key="RowIcon" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource Icons}"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="Page" TargetType="Grid">
+            <Setter Property="Margin" Value="28,4,28,26"/>
+            <Setter Property="Visibility" Value="Collapsed"/>
+        </Style>
+
+        <!-- строки мини-панели в шапке -->
+        <Style x:Key="MiniTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="10.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+        <Style x:Key="MiniSub" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="9"/>
+            <Setter Property="Foreground" Value="{StaticResource Tertiary}"/>
+            <Setter Property="Margin" Value="0,1,0,0"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid x:Name="Root">
+        <!-- тень отдельно от карточки, чтобы текст оставался чётким -->
+        <Border Margin="20" CornerRadius="18" Background="#FF1C1C1E">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="30" ShadowDepth="8" Direction="270" Opacity="0.5"/>
+            </Border.Effect>
+        </Border>
+
+        <Border x:Name="Card" Margin="20" CornerRadius="18" Background="#FF1C1C1E"
+                BorderBrush="#24FFFFFF" BorderThickness="1" MouseLeftButtonDown="Card_MouseDown">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="172"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- ===== Шапка: «экран», у левого края которого выезжает WinNotes ===== -->
+                <Grid x:Name="Hero">
+                    <Grid.Clip>
+                        <RectangleGeometry Rect="0,0,438,172" RadiusX="17" RadiusY="17"/>
+                    </Grid.Clip>
+                    <Rectangle>
+                        <Rectangle.Fill>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#FF2E2412" Offset="0"/>
+                                <GradientStop Color="#FF221F19" Offset="0.5"/>
+                                <GradientStop Color="#FF1C1C1E" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Rectangle.Fill>
+                    </Rectangle>
+                    <!-- тёплый свет от края экрана, где живёт панель -->
+                    <Ellipse Width="420" Height="300" Margin="-210,-64,0,0" HorizontalAlignment="Left" VerticalAlignment="Top">
+                        <Ellipse.Fill>
+                            <RadialGradientBrush>
+                                <GradientStop Color="#70FFB300" Offset="0"/>
+                                <GradientStop Color="#26FF9500" Offset="0.55"/>
+                                <GradientStop Color="#00FF9500" Offset="1"/>
+                            </RadialGradientBrush>
+                        </Ellipse.Fill>
+                    </Ellipse>
+                    <Ellipse Width="340" Height="240" Margin="0,-120,-120,0" HorizontalAlignment="Right" VerticalAlignment="Top">
+                        <Ellipse.Fill>
+                            <RadialGradientBrush>
+                                <GradientStop Color="#2EFFD60A" Offset="0"/>
+                                <GradientStop Color="#00FFD60A" Offset="1"/>
+                            </RadialGradientBrush>
+                        </Ellipse.Fill>
+                    </Ellipse>
+                    <!-- плавный переход в цвет карточки -->
+                    <Border>
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                <GradientStop Color="#001C1C1E" Offset="0.45"/>
+                                <GradientStop Color="#FF1C1C1E" Offset="0.97"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                    </Border>
+
+                    <!-- полоска у края экрана, за которую «тянут» панель -->
+                    <Border x:Name="HeroHandle" Width="5" Height="46" CornerRadius="3" HorizontalAlignment="Left" VerticalAlignment="Center"
+                            Margin="5,0,0,0" Background="#C8000000" BorderBrush="#73FFFFFF" BorderThickness="1"/>
+
+                    <!-- сама панель WinNotes в миниатюре -->
+                    <Border x:Name="MiniPanel" Width="204" Height="152" CornerRadius="16" Background="Black"
+                            BorderBrush="#2BFFFFFF" BorderThickness="1" Opacity="0"
+                            HorizontalAlignment="Left" VerticalAlignment="Top" Margin="16,10,0,0">
+                        <Border.RenderTransform>
+                            <TranslateTransform x:Name="MiniShift" X="-240"/>
+                        </Border.RenderTransform>
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="26" ShadowDepth="8" Direction="270" Opacity="0.55"/>
+                        </Border.Effect>
+                        <Grid Margin="13,9,10,8">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="Заметки" FontFamily="{StaticResource Display}" FontSize="16" FontWeight="Bold" Foreground="White"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <TextBlock Text="&#xE710;" FontFamily="{StaticResource Icons}" FontSize="10" Foreground="#E6FFFFFF"/>
+                                <TextBlock Text="&#xE712;" FontFamily="{StaticResource Icons}" FontSize="10" Foreground="#E6FFFFFF" Margin="10,0,2,0"/>
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,1,0,0">
+                                <Ellipse Width="5" Height="5" Fill="{StaticResource Accent}" VerticalAlignment="Center"/>
+                                <TextBlock Text="3 заметки" FontSize="9" Foreground="{StaticResource Secondary}" Margin="5,0,0,0"/>
+                            </StackPanel>
+                            <StackPanel x:Name="MiniRows" Grid.Row="2" Margin="-6,6,0,0">
+                                <Grid>
+                                    <Border x:Name="MiniHover" CornerRadius="8" Background="#1FFFFFFF" Opacity="0"/>
+                                    <StackPanel Margin="6,2,6,3">
+                                        <TextBlock Style="{StaticResource MiniTitle}" Text="Список покупок"/>
+                                        <TextBlock Style="{StaticResource MiniSub}">
+                                            <Run Text="14:32" Foreground="{StaticResource Secondary}"/><Run Text="   молоко, хлеб, сыр"/>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Grid>
+                                <StackPanel Margin="6,2,6,3">
+                                    <TextBlock Style="{StaticResource MiniTitle}" Text="Идеи для проекта"/>
+                                    <TextBlock Style="{StaticResource MiniSub}">
+                                        <Run Text="Вчера" Foreground="{StaticResource Secondary}"/><Run Text="   виджет погоды у края"/>
+                                    </TextBlock>
+                                </StackPanel>
+                                <StackPanel Margin="6,2,6,3">
+                                    <TextBlock Style="{StaticResource MiniTitle}" Text="Позвонить маме"/>
+                                    <TextBlock Style="{StaticResource MiniSub}">
+                                        <Run Text="Понедельник" Foreground="{StaticResource Secondary}"/><Run Text="   в субботу"/>
+                                    </TextBlock>
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- курсор, который «показывает», как открыть панель -->
+                    <Path x:Name="HeroCursor" Data="M0,0 L0,17 L4.2,13.1 L7.1,19.6 L10,18.4 L7.1,12 L12.6,12 Z"
+                          Fill="White" Stroke="Black" StrokeThickness="1.1" StrokeLineJoin="Round"
+                          HorizontalAlignment="Left" VerticalAlignment="Top" Opacity="0" IsHitTestVisible="False">
+                        <Path.RenderTransform>
+                            <TranslateTransform x:Name="CursorShift" X="330" Y="122"/>
+                        </Path.RenderTransform>
+                        <Path.Effect>
+                            <DropShadowEffect BlurRadius="4" ShadowDepth="1.5" Direction="270" Opacity="0.4"/>
+                        </Path.Effect>
+                    </Path>
+
+                    <Button x:Name="CloseBtn" Style="{StaticResource CloseBtn}" HorizontalAlignment="Right" VerticalAlignment="Top"
+                            Margin="0,14,14,0" Click="Close_Click" ToolTip="Закрыть"/>
+                </Grid>
+
+                <!-- ===== Название ===== -->
+                <StackPanel Grid.Row="1" HorizontalAlignment="Center" Margin="0,0,0,18">
+                    <TextBlock Text="WinNotes" FontFamily="{StaticResource Display}" FontSize="27" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                    <TextBlock x:Name="Subtitle" FontSize="13" Foreground="{StaticResource Secondary}" HorizontalAlignment="Center" Margin="0,2,0,0"/>
+                </StackPanel>
+
+                <Grid Grid.Row="2">
+
+                    <!-- ===== 1. Приветствие ===== -->
+                    <Grid x:Name="PageWelcome" Style="{StaticResource Page}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <StackPanel>
+                            <Border Background="{StaticResource Panel}" CornerRadius="13">
+                                <StackPanel>
+                                    <Grid Margin="16,12,16,12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="&#xED25;" Style="{StaticResource RowIcon}"/>
+                                        <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                                            <TextBlock Text="Папка установки" FontSize="14"/>
+                                            <TextBlock x:Name="PathText" FontSize="12" Foreground="{StaticResource Secondary}"
+                                                       TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <Border Height="1" Background="{StaticResource Line}" Margin="44,0,0,0"/>
+                                    <CheckBox x:Name="DesktopSwitch" Style="{StaticResource Switch}" Margin="16,10,14,10" IsChecked="True">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xE7F4;" Style="{StaticResource RowIcon}"/>
+                                            <TextBlock Text="Ярлык на рабочем столе" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                </StackPanel>
+                            </Border>
+                            <Grid x:Name="KeepNote" Margin="4,14,4,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="&#xE72E;" FontFamily="{StaticResource Icons}" FontSize="13"
+                                           Foreground="{StaticResource Secondary}" Margin="0,2,8,0"/>
+                                <TextBlock x:Name="KeepText" Grid.Column="1" Style="{StaticResource Note}"/>
+                            </Grid>
+                            <Grid x:Name="RuntimeNote" Margin="4,10,4,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="&#xE946;" FontFamily="{StaticResource Icons}" FontSize="13"
+                                           Foreground="{StaticResource Secondary}" Margin="0,2,8,0"/>
+                                <TextBlock Grid.Column="1" Style="{StaticResource Note}" x:Name="RuntimeText"/>
+                            </Grid>
+                        </StackPanel>
+                        <Button x:Name="InstallBtn" Grid.Row="1" Style="{StaticResource Btn}" Content="Установить" Click="Install_Click"/>
+                    </Grid>
+
+                    <!-- ===== 2. Процесс ===== -->
+                    <Grid x:Name="PageProgress" Style="{StaticResource Page}">
+                        <StackPanel VerticalAlignment="Center" Margin="0,0,0,30">
+                            <TextBlock x:Name="ProgressTitle" Style="{StaticResource Title}" Text="Устанавливаю…"/>
+                            <Grid x:Name="BarTrack" Height="6" Margin="0,16,0,0" ClipToBounds="True">
+                                <Border Background="#FF3A3A3C" CornerRadius="3"/>
+                                <Border x:Name="BarFill" Background="{StaticResource Accent}" CornerRadius="3" HorizontalAlignment="Left" Width="0">
+                                    <Border.RenderTransform>
+                                        <TranslateTransform x:Name="BarShift"/>
+                                    </Border.RenderTransform>
+                                </Border>
+                            </Grid>
+                            <TextBlock x:Name="ProgressText" Style="{StaticResource Note}" Margin="0,10,0,0" Text=" "/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- ===== 3. Готово + автозапуск ===== -->
+                    <Grid x:Name="PageDone" Style="{StaticResource Page}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="2,0,0,14">
+                                <Grid Width="26" Height="26">
+                                    <Ellipse Fill="#FF30D158"/>
+                                    <TextBlock Text="&#xE73E;" FontFamily="{StaticResource Icons}" FontSize="13" Foreground="White"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Grid>
+                                <TextBlock x:Name="DoneTitle" Style="{StaticResource Title}" Text="WinNotes установлен"
+                                           Margin="11,0,0,1" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <Border Background="{StaticResource Panel}" CornerRadius="13">
+                                <StackPanel>
+                                    <CheckBox x:Name="AutostartSwitch" Style="{StaticResource Switch}" Margin="16,12,14,12" IsChecked="True">
+                                        <StackPanel>
+                                            <TextBlock Text="Запускать вместе с Windows"/>
+                                            <TextBlock Style="{StaticResource Sub}" Text="Полоска у края появится сама после включения компьютера"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                    <Border Height="1" Background="{StaticResource Line}" Margin="16,0,0,0"/>
+                                    <CheckBox x:Name="LaunchSwitch" Style="{StaticResource Switch}" Margin="16,12,14,12" IsChecked="True"
+                                              Content="Открыть WinNotes сейчас"/>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Style="{StaticResource Note}" Margin="4,14,4,0"
+                                       Text="Наведи курсор на тонкую полоску у левого края экрана — или нажми Win+Shift+N."/>
+                        </StackPanel>
+                        <Button x:Name="DoneBtn" Grid.Row="1" Style="{StaticResource Btn}" Content="Готово" Click="Done_Click"/>
+                    </Grid>
+
+                    <!-- ===== Удаление: подтверждение ===== -->
+                    <Grid x:Name="PageUninstall" Style="{StaticResource Page}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Title}" Text="Удалить WinNotes?"/>
+                            <TextBlock Style="{StaticResource Note}" FontSize="13" Margin="0,6,0,14"
+                                       Text="Уберу программу, ярлыки и автозапуск. Заметки по умолчанию остаются на компьютере."/>
+                            <Border Background="{StaticResource Panel}" CornerRadius="13">
+                                <CheckBox x:Name="RemoveNotesSwitch" Style="{StaticResource DangerSwitch}" Margin="16,12,14,12">
+                                    <StackPanel>
+                                        <TextBlock Text="Удалить и заметки"/>
+                                        <TextBlock x:Name="RemoveNotesSub" Style="{StaticResource Sub}"/>
+                                    </StackPanel>
+                                </CheckBox>
+                            </Border>
+                        </StackPanel>
+                        <StackPanel Grid.Row="1">
+                            <Button x:Name="UninstallBtn" Style="{StaticResource DangerBtn}" Content="Удалить" Click="Uninstall_Click"/>
+                            <Button Style="{StaticResource TextBtn}" Content="Отмена" Margin="0,6,0,-8" Click="Close_Click"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- ===== Удаление: готово ===== -->
+                    <Grid x:Name="PageRemoved" Style="{StaticResource Page}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="2,0,0,0">
+                                <Grid Width="26" Height="26">
+                                    <Ellipse Fill="#FF636366"/>
+                                    <TextBlock Text="&#xE73E;" FontFamily="{StaticResource Icons}" FontSize="13" Foreground="White"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Grid>
+                                <TextBlock Style="{StaticResource Title}" Text="WinNotes удалён" Margin="11,0,0,1" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock x:Name="RemovedText" Style="{StaticResource Note}" FontSize="13" Margin="0,10,0,0"/>
+                        </StackPanel>
+                        <StackPanel Grid.Row="1">
+                            <Button x:Name="RemovedCloseBtn" Style="{StaticResource Btn}" Content="Закрыть" Click="Close_Click"/>
+                            <Button x:Name="OpenNotesBtn" Style="{StaticResource TextBtn}" Content="Открыть папку с заметками"
+                                    Margin="0,6,0,-8" Click="OpenNotes_Click"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- ===== Ошибка ===== -->
+                    <Grid x:Name="PageError" Style="{StaticResource Page}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="2,0,0,0">
+                                <Grid Width="26" Height="26">
+                                    <Ellipse Fill="#FFFF453A"/>
+                                    <TextBlock Text="!" FontSize="16" FontWeight="Bold" Foreground="White"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,1"/>
+                                </Grid>
+                                <TextBlock Style="{StaticResource Title}" Text="Не получилось" Margin="11,0,0,1" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock x:Name="ErrorText" Style="{StaticResource Note}" FontSize="13" Margin="0,10,0,0"/>
+                        </StackPanel>
+                        <StackPanel Grid.Row="1">
+                            <Button x:Name="RetryBtn" Style="{StaticResource Btn}" Content="Попробовать ещё раз" Click="Retry_Click"/>
+                            <Button Style="{StaticResource TextBtn}" Content="Закрыть" Margin="0,6,0,-8" Click="Close_Click"/>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
