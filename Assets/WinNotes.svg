@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="wn-bg" x1="0" y1="18" x2="0" y2="238" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3D3D42"/>
+      <stop offset="1" stop-color="#141417"/>
+    </linearGradient>
+    <linearGradient id="wn-accent" x1="0" y1="73" x2="0" y2="183" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFDF40"/>
+      <stop offset="1" stop-color="#FFC400"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#wn-bg)" d="M172.6 18c10.13 0 15.19 0 19.43 0.67a54.5 54.5 0 0 1 45.3 45.3c0.67 4.24 0.67 9.3 0.67 19.43L238 172.6c0 10.13 0 15.19 -0.67 19.43a54.5 54.5 0 0 1 -45.3 45.3c-4.24 0.67 -9.3 0.67 -19.43 0.67L83.4 238c-10.13 0 -15.19 0 -19.43 -0.67a54.5 54.5 0 0 1 -45.3 -45.3c-0.67 -4.24 -0.67 -9.3 -0.67 -19.43L18 83.4c0 -10.13 0 -15.19 0.67 -19.43a54.5 54.5 0 0 1 45.3 -45.3c4.24 -0.67 9.3 -0.67 19.43 -0.67Z"/>
+  <path fill="none" stroke="#FFF" stroke-opacity=".2" stroke-width="3" d="M172.7 18.5c10.03 0 15.05 0 19.25 0.66a54 54 0 0 1 44.89 44.89c0.66 4.2 0.66 9.21 0.66 19.25L237.5 172.7c0 10.03 0 15.05 -0.66 19.25a54 54 0 0 1 -44.89 44.89c-4.2 0.66 -9.21 0.66 -19.25 0.66L83.3 237.5c-10.03 0 -15.05 0 -19.25 -0.66a54 54 0 0 1 -44.89 -44.89c-0.66 -4.2 -0.66 -9.21 -0.66 -19.25L18.5 83.3c0 -10.03 0 -15.05 0.66 -19.25a54 54 0 0 1 44.89 -44.89c4.2 -0.66 9.21 -0.66 19.25 -0.66Z"/>
+  <rect x="62" y="73.2" width="22" height="110" rx="11" fill="url(#wn-accent)"/>
+  <g fill="#FFF">
+    <rect x="106" y="77.5" width="92.6" height="22" rx="11" fill-opacity=".96"/>
+    <rect x="106" y="116" width="74.9" height="22" rx="11" fill-opacity=".786"/>
+    <rect x="106" y="154.5" width="53" height="22" rx="11" fill-opacity=".786"/>
+  </g>
+</svg>
